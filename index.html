@@ -1,0 +1,534 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Community Library</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #19233d;
+      --muted: #74809a;
+      --line: #e7eaf2;
+      --surface: #ffffff;
+      --canvas: #f5f7fb;
+      --primary: #625bf6;
+      --primary-dark: #4f46e5;
+      --teal: #24b8a7;
+      --shadow: 0 18px 50px rgba(36, 48, 88, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 4% 12%, rgba(98, 91, 246, 0.08), transparent 28rem),
+        radial-gradient(ellipse at 94% 52%, rgba(36, 184, 167, 0.07), transparent 28rem),
+        var(--canvas);
+      font: 15px/1.6 "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid rgba(231, 234, 242, 0.85);
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(18px);
+    }
+    .header-inner {
+      width: min(1180px, calc(100% - 48px));
+      min-height: 76px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--ink);
+      text-decoration: none;
+      flex: 0 0 auto;
+    }
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #716bff, #4f46e5 65%, #24b8a7);
+      box-shadow: 0 8px 18px rgba(98, 91, 246, 0.24);
+    }
+    .brand-mark svg { width: 22px; height: 22px; }
+    .brand-copy { display: grid; line-height: 1.2; }
+    .brand-copy strong { font-size: 0.98rem; letter-spacing: -0.02em; }
+    .brand-copy span { margin-top: 4px; color: var(--muted); font-size: 0.72rem; }
+    .main-nav { display: flex; align-items: center; gap: 7px; }
+    .nav-link {
+      padding: 9px 14px;
+      border: 0;
+      border-radius: 11px;
+      color: #66718b;
+      background: transparent;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 650;
+      text-decoration: none;
+      transition: color 180ms ease, background 180ms ease, transform 180ms ease;
+    }
+    .nav-link:hover { color: var(--primary-dark); background: #f0efff; }
+    .nav-link.active { color: var(--primary-dark); background: #efefff; }
+    .nav-link:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 3px solid rgba(98, 91, 246, 0.32);
+      outline-offset: 3px;
+    }
+    .container { width: min(1180px, calc(100% - 48px)); margin: 0 auto; padding: 38px 0 64px; }
+    .section { display: none; }
+    .section.active { display: block; animation: section-in 420ms cubic-bezier(.2,.7,.2,1) both; }
+    .hero-banner {
+      min-height: 282px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 42px 52px;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 26px;
+      color: #fff;
+      background: linear-gradient(112deg, #172344 0%, #303b87 54%, #168e88 115%);
+      box-shadow: 0 24px 60px rgba(34, 49, 101, 0.18);
+      isolation: isolate;
+    }
+    .hero-banner::before, .hero-banner::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .hero-banner::before {
+      width: 430px;
+      height: 430px;
+      top: -250px;
+      right: 18%;
+      background: rgba(150, 151, 255, 0.18);
+      filter: blur(1px);
+    }
+    .hero-banner::after {
+      width: 340px;
+      height: 340px;
+      right: -120px;
+      bottom: -240px;
+      border: 1px solid rgba(255,255,255,.22);
+      box-shadow: 0 0 0 34px rgba(255,255,255,.035), 0 0 0 68px rgba(255,255,255,.025);
+    }
+    .hero-copy { max-width: 600px; position: relative; z-index: 1; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #d6dcff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+    .eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: #6ee7d6; box-shadow: 0 0 0 4px rgba(110,231,214,.14); }
+    .hero-copy h2 {
+      max-width: 560px;
+      margin-top: 14px;
+      font-size: clamp(2rem, 4vw, 3.15rem);
+      line-height: 1.06;
+      letter-spacing: -0.055em;
+    }
+    .hero-copy p { max-width: 480px; margin-top: 14px; color: #d4d9ee; font-size: 0.98rem; }
+    .hero-footnote { display: flex; align-items: center; gap: 9px; margin-top: 24px; color: #ecfdfb; font-size: 0.82rem; font-weight: 650; }
+    .hero-footnote svg { width: 16px; height: 16px; color: #73e5d2; }
+    .hero-art { position: absolute; width: 320px; height: 250px; right: 66px; top: 14px; }
+    .hero-glow { position: absolute; width: 210px; height: 210px; top: 20px; right: 10px; border-radius: 50%; background: rgba(116, 244, 222, .18); filter: blur(45px); }
+    .hero-book {
+      position: absolute;
+      width: 116px;
+      height: 168px;
+      top: 47px;
+      left: 100px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 17px 13px;
+      border: 1px solid rgba(255,255,255,.58);
+      border-radius: 7px 13px 13px 7px;
+      box-shadow: 12px 18px 32px rgba(5, 15, 47, .28);
+      transform: rotate(-12deg);
+      animation: book-float 5s ease-in-out infinite;
+    }
+    .hero-book::after { content: ""; position: absolute; top: 0; bottom: 0; left: 8px; border-left: 1px solid rgba(255,255,255,.4); }
+    .hero-book span:first-child { font-size: 0.58rem; font-weight: 800; letter-spacing: .12em; }
+    .hero-book span:last-child { width: 58px; height: 2px; background: rgba(255,255,255,.8); box-shadow: 0 6px rgba(255,255,255,.42); }
+    .hero-book-one { z-index: 3; color: #fff; background: linear-gradient(145deg, #766fff, #473bb4); }
+    .hero-book-two { z-index: 2; left: 151px; top: 35px; color: #18395a; background: linear-gradient(145deg, #baf2dc, #51c7b1); transform: rotate(12deg); animation-delay: -1.7s; }
+    .hero-book-three { z-index: 1; left: 199px; top: 64px; color: #fff; background: linear-gradient(145deg, #edb87a, #d86c69); transform: rotate(24deg); animation-delay: -3.1s; }
+    .catalogue-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin: 38px 0 20px;
+    }
+    .catalogue-head h2, .section-title { color: var(--ink); font-size: 1.42rem; letter-spacing: -0.035em; line-height: 1.25; }
+    .catalogue-head p { margin-top: 6px; color: var(--muted); font-size: 0.9rem; }
+    .popular-section { margin-top: 42px; padding-top: 28px; border-top: 1px solid var(--line); }
+    .popular-section .catalogue-head { margin: 0 0 18px; }
+    .popular-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .popular-card {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 18px;
+      border: 1px solid rgba(226,230,240,.9);
+      border-radius: 17px;
+      background: rgba(255,255,255,.92);
+      box-shadow: 0 6px 20px rgba(30,45,80,.045);
+      animation: card-in 500ms cubic-bezier(.2,.7,.2,1) both;
+      transition: transform 200ms ease, box-shadow 200ms ease;
+    }
+    .popular-card:hover { transform: translateY(-4px); box-shadow: 0 15px 32px rgba(36,48,88,.1); }
+    .popular-rank {
+      flex: 0 0 43px;
+      width: 43px;
+      height: 43px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      color: #554be5;
+      background: linear-gradient(145deg, #f0efff, #e5e4ff);
+      font-size: .9rem;
+      font-weight: 850;
+    }
+    .popular-copy { min-width: 0; flex: 1; }
+    .popular-copy h3 { overflow: hidden; color: var(--ink); font-size: .9rem; text-overflow: ellipsis; white-space: nowrap; }
+    .popular-copy p { overflow: hidden; margin-top: 3px; color: var(--muted); font-size: .75rem; text-overflow: ellipsis; white-space: nowrap; }
+    .popular-kicker { display: block; margin-bottom: 4px; color: #8a91ab; font-size: .58rem; font-weight: 850; letter-spacing: .1em; }
+    .popular-count { flex: 0 0 auto; padding: 6px 8px; border-radius: 8px; color: #158575; background: #e8f8f3; font-size: .66rem; font-weight: 800; }
+    .result-count {
+      flex: 0 0 auto;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: #59647c;
+      background: rgba(255,255,255,.8);
+      font-size: 0.78rem;
+      font-weight: 750;
+    }
+    .books-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 20px; }
+    .book-card {
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid rgba(226,230,240,.9);
+      border-radius: 19px;
+      background: var(--surface);
+      box-shadow: 0 6px 20px rgba(30, 45, 80, .045);
+      animation: card-in 500ms cubic-bezier(.2,.7,.2,1) both;
+      transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+    }
+    .book-card:nth-child(2) { animation-delay: 45ms; }
+    .book-card:nth-child(3) { animation-delay: 90ms; }
+    .book-card:nth-child(4) { animation-delay: 135ms; }
+    .book-card:hover { transform: translateY(-6px); border-color: #d3d1ff; box-shadow: 0 18px 40px rgba(36, 48, 88, .12); }
+    .book-cover {
+      height: 144px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 24px;
+      color: #fff;
+      background: linear-gradient(135deg, #7370ff, #4f46e5);
+    }
+    .book-cover::before, .book-cover::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+    .book-cover::before { width: 180px; height: 180px; right: -45px; top: -75px; border: 1px solid rgba(255,255,255,.28); box-shadow: 0 0 0 20px rgba(255,255,255,.07), 0 0 0 42px rgba(255,255,255,.04); }
+    .book-cover::after { width: 64px; height: 64px; right: 25px; bottom: -36px; background: rgba(255,255,255,.17); }
+    .book-card:nth-child(4n + 2) .book-cover { color: #163d49; background: linear-gradient(135deg, #bdf2df, #56c9b2); }
+    .book-card:nth-child(4n + 3) .book-cover { background: linear-gradient(135deg, #ffbd82, #e87673); }
+    .book-card:nth-child(4n + 4) .book-cover { background: linear-gradient(135deg, #6f8de8, #394a9d); }
+    .cover-monogram { position: relative; z-index: 1; font-family: Georgia, serif; font-size: 5rem; font-weight: 700; line-height: 1; opacity: .9; }
+    .cover-kicker { align-self: flex-start; position: relative; z-index: 1; font-size: .59rem; font-weight: 800; letter-spacing: .16em; opacity: .78; }
+    .book-info { padding: 18px 19px 17px; }
+    .book-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .book-title-row h3 { color: var(--ink); font-size: 1rem; line-height: 1.35; letter-spacing: -.02em; }
+    .book-tag { flex: 0 0 auto; margin-top: 1px; padding: 3px 7px; border-radius: 6px; color: #655df1; background: #f0efff; font-size: .58rem; font-weight: 850; letter-spacing: .08em; }
+    .book-author { margin-top: 6px; color: var(--muted); font-size: .83rem; }
+    .book-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; padding: 13px 0; border-top: 1px solid #eff1f6; border-bottom: 1px solid #eff1f6; }
+    .book-meta span { display: grid; gap: 2px; }
+    .book-meta small { color: #929bb0; font-size: .66rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+    .book-meta strong { color: #36415c; font-size: .82rem; font-weight: 700; }
+    .book-card .isbn { margin-top: 11px; color: #8791a6; font-size: .71rem; overflow-wrap: anywhere; }
+    .section-panel { padding: 28px; border: 1px solid var(--line); border-radius: 21px; background: #fff; box-shadow: var(--shadow); }
+    .about-card { max-width: 820px; margin: 24px auto; }
+    .about-card h2 { margin-bottom: 12px; font-size: 1.6rem; letter-spacing: -.04em; }
+    .about-card p { margin-top: 10px; color: var(--muted); }
+    .empty { grid-column: 1 / -1; padding: 32px; border: 1px dashed #d9deeb; border-radius: 16px; color: var(--muted); background: #fbfcff; text-align: center; }
+    .alert { margin: 0 0 18px; padding: 12px 14px; border: 1px solid transparent; border-radius: 11px; font-size: .83rem; animation: section-in 220ms ease both; }
+    .alert-error { color: #ad3e51; border-color: #f5d0d5; background: #fff2f3; }
+    .alert-success { color: #16846f; border-color: #c8eee2; background: #effbf6; }
+    .alert-info { color: #4e51a6; border-color: #dcdcff; background: #f4f3ff; }
+    #books-loading { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .88rem; }
+    #books-loading::before { width: 15px; height: 15px; border: 2px solid #e3e3fb; border-top-color: var(--primary); border-radius: 50%; content: ""; animation: spin 750ms linear infinite; }
+    @keyframes section-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes card-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes book-float { 0%, 100% { margin-top: 0; } 50% { margin-top: -9px; } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 760px) {
+      .header-inner { width: min(100% - 32px, 600px); min-height: 70px; flex-wrap: wrap; gap: 8px; padding: 12px 0; }
+      .brand-mark { width: 38px; height: 38px; }
+      .main-nav { gap: 2px; }
+      .nav-link { padding: 8px 10px; font-size: .78rem; }
+      .container { width: min(100% - 32px, 600px); padding-top: 24px; }
+      .hero-banner { min-height: 320px; align-items: flex-start; padding: 32px 28px; }
+      .hero-copy { max-width: 100%; }
+      .hero-copy h2 { max-width: 390px; font-size: clamp(2.15rem, 9vw, 2.9rem); }
+      .hero-copy p { max-width: 390px; padding-right: 16px; }
+      .hero-art { width: 190px; height: 150px; right: 6px; top: auto; bottom: -33px; transform: scale(.7); transform-origin: bottom right; opacity: .72; }
+      .catalogue-head { align-items: flex-start; margin-top: 30px; }
+      .books-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+      .popular-grid { grid-template-columns: 1fr; gap: 11px; }
+      .section-panel { padding: 20px; }
+    }
+    @media (max-width: 480px) {
+      .header-inner { width: calc(100% - 28px); }
+      .brand-copy span { display: none; }
+      .main-nav { width: 100%; justify-content: space-between; border-top: 1px solid #eff1f6; padding-top: 7px; }
+      .nav-link { padding: 7px 9px; }
+      .container { width: calc(100% - 28px); padding-top: 18px; }
+      .hero-banner { min-height: 330px; padding: 27px 22px; border-radius: 21px; }
+      .hero-copy h2 { font-size: 2.25rem; }
+      .hero-copy p { font-size: .88rem; }
+      .hero-art { right: -7px; bottom: -40px; transform: scale(.6); }
+      .catalogue-head { gap: 10px; }
+      .catalogue-head h2 { font-size: 1.2rem; }
+      .result-count { padding: 7px 9px; font-size: .69rem; }
+      .books-grid { grid-template-columns: 1fr; }
+      .popular-section { margin-top: 30px; padding-top: 23px; }
+      .book-cover { height: 132px; }
+      .section-panel { padding: 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#" onclick="showSection('catalogue'); return false;">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5.5v16M8 7h8M8 11h7"/></svg>
+        </span>
+        <span class="brand-copy"><strong>Community Library</strong><span>Your neighborhood, in good company.</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-link active" type="button" data-section="catalogue" onclick="showSection('catalogue')">Catalogue</button>
+        <a class="nav-link" href="#popular-section" onclick="document.getElementById('popular-section').scrollIntoView({behavior:'smooth'}); return false;">Popular books</a>
+        <button class="nav-link" type="button" data-section="about" onclick="showSection('about')">About</button>
+      </nav>
+    </div>
+  </header>
+  <div class="container">
+    <section id="catalogue" class="section active">
+      <div class="hero-banner">
+        <div class="hero-copy">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> A little more story in your day</span>
+          <h2>Find your next<br>favorite read.</h2>
+          <p>Discover stories from your community, and find a book that feels like it was waiting for you.</p>
+          <span class="hero-footnote">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>
+            A welcoming place for curious minds
+          </span>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <span class="hero-glow"></span>
+          <div class="hero-book hero-book-three"><span>COMMUNITY</span><span></span></div>
+          <div class="hero-book hero-book-two"><span>COLLECTION</span><span></span></div>
+          <div class="hero-book hero-book-one"><span>GOOD STORIES</span><span></span></div>
+        </div>
+      </div>
+      <div class="catalogue-head">
+        <div>
+          <h2>Explore the collection</h2>
+          <p>Thoughtfully gathered reads, ready to be discovered.</p>
+        </div>
+        <span class="result-count" id="book-count">Curated collection</span>
+      </div>
+      <div id="catalogue-alert" class="alert alert-info" style="display:none;"></div>
+      <div id="books-loading">Loading books…</div>
+      <div id="books-grid" class="books-grid"></div>
+      <section class="popular-section" id="popular-section" aria-labelledby="popular-heading">
+        <div class="catalogue-head">
+          <div>
+            <h2 id="popular-heading">Reader favorites</h2>
+            <p>The three most borrowed books in the library.</p>
+          </div>
+          <span class="result-count">Live from Supabase</span>
+        </div>
+        <div id="popular-alert" class="alert alert-info" style="display:none;"></div>
+        <div id="popular-loading">Loading reader favorites…</div>
+        <div id="popular-grid" class="popular-grid"></div>
+      </section>
+    </section>
+    <section id="about" class="section">
+      <div class="section-panel about-card">
+        <span class="eyebrow" style="color:#625bf6;"><span class="eyebrow-dot"></span> About the library</span>
+        <h2>Good books bring us together.</h2>
+        <p>The Community Library catalogue is public — anyone can browse every book.</p>
+        <p>Member records and loan history are private. Only the member themselves can view their own loans.</p>
+        <p>Seed data includes 8 books, 3 members, and 8 loans with varying borrow counts.</p>
+      </div>
+    </section>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'https://cmckfypzlmdxpsxrkbjd.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_ocm0Wwyy-3ASUBtwirNChA_efdXOUoD';
+    const client = SUPABASE_PUBLISHABLE_KEY.startsWith('YOUR_')
+      ? null
+      : window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    const sections = document.querySelectorAll('.section');
+    function showSection(id) {
+      sections.forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.toggle('active', link.dataset.section === id);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (id === 'catalogue') {
+        loadBooks();
+        loadPopularBooks();
+      }
+    }
+
+    function showAlert(elId, message, type = 'error') {
+      const el = document.getElementById(elId);
+      el.textContent = message;
+      el.className = 'alert alert-' + type;
+      el.style.display = 'block';
+    }
+    function hideAlert(elId) {
+      document.getElementById(elId).style.display = 'none';
+    }
+
+    async function loadBooks() {
+      const grid = document.getElementById('books-grid');
+      const loading = document.getElementById('books-loading');
+      grid.innerHTML = '';
+      if (!client) {
+        loading.style.display = 'none';
+        showAlert('catalogue-alert', 'Set SUPABASE_PUBLISHABLE_KEY in index.html to load the catalogue.');
+        return;
+      }
+      loading.style.display = 'block';
+      hideAlert('catalogue-alert');
+      const { data, error } = await client.from('books').select('*').order('title');
+      loading.style.display = 'none';
+      if (error) {
+        showAlert('catalogue-alert', 'Failed to load books: ' + error.message);
+        return;
+      }
+      document.getElementById('book-count').textContent =
+        data && data.length ? data.length + (data.length === 1 ? ' title' : ' titles') : '0 titles';
+      if (!data || data.length === 0) {
+        grid.innerHTML = '<div class="empty">No books available.</div>';
+        return;
+      }
+      data.forEach(book => {
+        const card = document.createElement('div');
+        card.className = 'book-card';
+        const title = escapeHtml(book.title);
+        const author = escapeHtml(book.author);
+        const initial = escapeHtml(String(book.title || '?').trim().charAt(0).toUpperCase());
+        const year = escapeHtml(book.published_year ?? '—');
+        const copies = escapeHtml(book.copies_total ?? '—');
+        const isbn = escapeHtml(book.isbn || 'Not provided');
+        card.innerHTML =
+          '<div class="book-cover" aria-hidden="true">' +
+            '<span class="cover-kicker">COMMUNITY LIBRARY</span>' +
+            '<span class="cover-monogram">' + initial + '</span>' +
+          '</div>' +
+          '<div class="book-info">' +
+            '<div class="book-title-row"><h3>' + title + '</h3><span class="book-tag">BOOK</span></div>' +
+            '<p class="book-author">by ' + author + '</p>' +
+            '<div class="book-meta">' +
+              '<span><small>Published</small><strong>' + year + '</strong></span>' +
+              '<span><small>Copies</small><strong>' + copies + '</strong></span>' +
+            '</div>' +
+            '<p class="isbn">ISBN · ' + isbn + '</p>' +
+          '</div>';
+        grid.appendChild(card);
+      });
+    }
+
+    async function loadPopularBooks() {
+      const grid = document.getElementById('popular-grid');
+      const loading = document.getElementById('popular-loading');
+      grid.innerHTML = '';
+      if (!client) {
+        loading.style.display = 'none';
+        showAlert('popular-alert', 'Configure the Supabase publishable key to load popular books.');
+        return;
+      }
+      loading.style.display = 'flex';
+      hideAlert('popular-alert');
+      const { data, error } = await client.functions.invoke('popular-books', { method: 'GET' });
+      loading.style.display = 'none';
+      if (error) {
+        showAlert('popular-alert', 'Could not load popular books: ' + error.message);
+        return;
+      }
+      if (!Array.isArray(data)) {
+        showAlert('popular-alert', 'The popular-books function returned an unexpected response.');
+        return;
+      }
+      if (data.length === 0) {
+        grid.innerHTML = '<div class="empty">No borrowing data is available yet.</div>';
+        return;
+      }
+      data.slice(0, 3).forEach((book, index) => {
+        const card = document.createElement('article');
+        card.className = 'popular-card';
+        const count = Number(book.borrow_count);
+        card.innerHTML =
+          '<span class="popular-rank">0' + (index + 1) + '</span>' +
+          '<div class="popular-copy">' +
+            '<span class="popular-kicker">MOST BORROWED</span>' +
+            '<h3>' + escapeHtml(book.title || 'Unknown title') + '</h3>' +
+            '<p>by ' + escapeHtml(book.author || 'Unknown author') + '</p>' +
+          '</div>' +
+          '<span class="popular-count">' + (Number.isFinite(count) ? count : 0) + ' borrows</span>';
+        grid.appendChild(card);
+      });
+    }
+
+    function escapeHtml(text) {
+      if (text == null) return '';
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    loadBooks();
+    loadPopularBooks();
+  </script>
+</body>
+</html>

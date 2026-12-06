@@ -1,0 +1,4 @@
+project_id = "cmckfypzlmdxpsxrkbjd"
+
+[functions.popular-books]
+verify_jwt = false
